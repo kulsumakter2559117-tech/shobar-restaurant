@@ -2,315 +2,464 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>সবার রেস্তোরাঁ - v1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>সবার রেস্তোরাঁ - 2.5D</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: #f4efe6;
-      color: #222;
-      display: flex;
-      justify-content: center;
-      padding: 12px;
-    }
-    .game-wrap {
-      width: 100%;
-      max-width: 480px;
-      background: #fffdf9;
-      border: 2px solid #e2d6c1;
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-    }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #2b2d42;
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      font-weight: 700;
-    }
-    .money { color: #ffd166; font-size: 1.1rem; }
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin: 12px 0 8px;
-      color: #3d352e;
-    }
-    .tables-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .table-card {
-      background: #fff;
-      border: 2px solid #e5dccb;
-      border-radius: 12px;
-      padding: 10px;
-      min-height: 125px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .table-card.locked {
-      background: #f1ede6;
-      border-style: dashed;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-    .order-badge {
-      background: #fff3cd;
-      border: 1px solid #ffe69c;
-      padding: 6px 8px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      margin: 6px 0;
-    }
-    .progress-wrap {
-      width: 100%;
-      height: 8px;
-      background: #eee;
-      border-radius: 999px;
+      padding: 0;
       overflow: hidden;
-      margin: 6px 0;
+      background: #2b2d42;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
     }
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: #2a9d8f;
-      transition: width 0.15s linear;
+    #gameContainer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 480px;
+      max-height: 900px;
+      background: #fcebd5;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-weight: 600;
-      font-size: 0.85rem;
-    }
-    .btn-cook { background: #e76f51; color: #fff; width: 100%; }
-    .btn-cook:disabled { background: #ccc; cursor: not-allowed; }
-    .btn-unlock { background: #2a9d8f; color: #fff; margin-top: 6px; }
-    .btn-upgrade {
-      background: #457b9d;
-      color: #fff;
+    canvas {
+      display: block;
       width: 100%;
-      margin-bottom: 8px;
+      height: 100%;
+      touch-action: none;
+    }
+    /* উপরের HUD বার */
+    .top-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      pointer-events: none;
     }
-    .btn-upgrade:disabled { background: #b8c2cc; cursor: not-allowed; }
-    .status-note {
-      font-size: 0.8rem;
-      color: #666;
-      min-height: 18px;
-      margin-top: 8px;
+    .pill {
+      background: rgba(32, 42, 68, 0.9);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
     }
+    .pill.money { color: #ffd166; }
+    .pill.level { color: #72efdd; }
+    /* নিচের আপগ্রেড বাটন */
+    .bottom-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .upg-btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-weight: 700;
+      font-size: 12px;
+      color: #fff;
+      background: #e76f51;
+      box-shadow: 0 4px 0 #b34b32;
+      cursor: pointer;
+    }
+    .upg-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b34b32; }
+    .upg-btn.blue { background: #2a9d8f; box-shadow: 0 4px 0 #1e7368; }
+    .upg-btn.blue:active { box-shadow: 0 2px 0 #1e7368; }
+    .upg-btn:disabled { background: #999; box-shadow: 0 4px 0 #777; opacity: 0.8; }
   </style>
 </head>
 <body>
-  <div class="game-wrap">
-    <div class="top-bar">
-      <div>🍽️ সবার রেস্তোরাঁ</div>
-      <div class="money">৳ <span id="money">100</span></div>
+  <div id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="top-hud">
+      <div class="pill level">⭐ Lv.<span id="lvTxt">1</span></div>
+      <div class="pill money">💵 <span id="moneyTxt">100</span></div>
+      <div class="pill">📦 <span id="carryTxt">0</span>/<span id="capTxt">3</span></div>
     </div>
 
-    <div class="section-title">কাস্টমার ও টেবিল</div>
-    <div id="tables" class="tables-grid"></div>
-
-    <div class="section-title">আপগ্রেড</div>
-    <button id="upgradeSpeedBtn" class="btn-upgrade">
-      <span>⚡ রান্নার স্পিড বাড়ান (Lv.<span id="speedLv">1</span>)</span>
-      <span>৳<span id="speedCost">60</span></span>
-    </button>
-    <button id="upgradePriceBtn" class="btn-upgrade">
-      <span>💰 খাবারের দাম বাড়ান (Lv.<span id="priceLv">1</span>)</span>
-      <span>৳<span id="priceCost">80</span></span>
-    </button>
-
-    <div id="status" class="status-note"></div>
+    <div class="bottom-hud">
+      <button id="btnSpeed" class="upg-btn blue">⚡ স্পিড (৳<span id="spdCost">60</span>)</button>
+      <button id="btnPrice" class="upg-btn">💰 দাম (৳<span id="prcCost">80</span>)</button>
+      <button id="btnCap" class="upg-btn blue">🧺 ব্যাগ (৳<span id="capCost">100</span>)</button>
+    </div>
   </div>
 
   <script>
-    const MENU = [
-      { name: "ভাত", emoji: "🍚", basePrice: 25, cookMs: 1400 },
-      { name: "মাছ", emoji: "🐟", basePrice: 40, cookMs: 1800 },
-      { name: "মাংস", emoji: "🍖", basePrice: 45, cookMs: 2000 },
-      { name: "চিপস", emoji: "🍟", basePrice: 20, cookMs: 1100 },
-      { name: "জুস", emoji: "🧃", basePrice: 22, cookMs: 1000 }
-    ];
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
 
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const FOODS = ["🍚", "🐟", "🍖", "🍟", "🧃", "🍔", "🍕"];
+
+    // গেম স্টেট
     const state = {
       money: 100,
+      xp: 0,
+      level: 1,
       speedLv: 1,
       priceLv: 1,
-      speedCost: 60,
-      priceCost: 80,
-      tables: [
-        { unlocked: true, unlockCost: 0, customer: null, cooking: false, progress: 0 },
-        { unlocked: true, unlockCost: 0, customer: null, cooking: false, progress: 0 },
-        { unlocked: false, unlockCost: 150, customer: null, cooking: false, progress: 0 },
-        { unlocked: false, unlockCost: 300, customer: null, cooking: false, progress: 0 }
-      ]
+      capLv: 1,
+      spdCost: 60,
+      prcCost: 80,
+      capCost: 100
     };
 
-    const moneyEl = document.getElementById("money");
-    const tablesEl = document.getElementById("tables");
-    const statusEl = document.getElementById("status");
-    const speedLvEl = document.getElementById("speedLv");
-    const priceLvEl = document.getElementById("priceLv");
-    const speedCostEl = document.getElementById("speedCost");
-    const priceCostEl = document.getElementById("priceCost");
-    const upgradeSpeedBtn = document.getElementById("upgradeSpeedBtn");
-    const upgradePriceBtn = document.getElementById("upgradePriceBtn");
+    // প্লেয়ার ক্যারেক্টার
+    const player = {
+      x: 180,
+      y: 350,
+      r: 18,
+      baseSpeed: 2.8,
+      carry: [],
+      cookTimer: 0
+    };
 
-    function randomItem() {
-      return MENU[Math.floor(Math.random() * MENU.length)];
+    // স্টেশনগুলোর অবস্থান (আনুপাতিক)
+    function getStations() {
+      const w = canvas.width, h = canvas.height;
+      return {
+        stove: { x: w * 0.22, y: h * 0.34, w: 92, h: 68, label: "রান্নাঘর" },
+        counter: { x: w * 0.72, y: h * 0.50, w: 96, h: 160, label: "কাউন্টার" },
+        trash: { x: w * 0.24, y: h * 0.62, w: 72, h: 52, label: "TRASH" }
+      };
     }
 
-    function spawnCustomer(table) {
-      if (!table.unlocked || table.customer) return;
-      const item = randomItem();
-      const price = Math.round(item.basePrice * (1 + (state.priceLv - 1) * 0.25));
-      table.customer = { item, price };
-      table.cooking = false;
-      table.progress = 0;
+    // কাস্টমার ও টাকার স্তূপ
+    const customers = [];
+    const cashDrops = [];
+    let spawnTimer = 0;
+
+    // ইনপুট (কীবোর্ড + ভার্চুয়াল জয়স্টিক)
+    const keys = {};
+    window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
+    window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+    let joy = { active: false, startX: 0, startY: 0, curX: 0, curY: 0, dx: 0, dy: 0 };
+    canvas.addEventListener("pointerdown", e => {
+      const rect = canvas.getBoundingClientRect();
+      joy.active = true;
+      joy.startX = e.clientX - rect.left;
+      joy.startY = e.clientY - rect.top;
+      joy.curX = joy.startX;
+      joy.curY = joy.startY;
+      joy.dx = 0; joy.dy = 0;
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!joy.active) return;
+      const rect = canvas.getBoundingClientRect();
+      joy.curX = e.clientX - rect.left;
+      joy.curY = e.clientY - rect.top;
+      const dx = joy.curX - joy.startX;
+      const dy = joy.curY - joy.startY;
+      const dist = Math.hypot(dx, dy);
+      const max = 45;
+      if (dist > 0) {
+        joy.dx = (dx / dist) * Math.min(1, dist / max);
+        joy.dy = (dy / dist) * Math.min(1, dist / max);
+      }
+    });
+    const endJoy = () => { joy.active = false; joy.dx = 0; joy.dy = 0; };
+    canvas.addEventListener("pointerup", endJoy);
+    canvas.addEventListener("pointercancel", endJoy);
+
+    // আপগ্রেড বাটন
+    const btnSpeed = document.getElementById("btnSpeed");
+    const btnPrice = document.getElementById("btnPrice");
+    const btnCap = document.getElementById("btnCap");
+
+    btnSpeed.onclick = () => {
+      if (state.money < state.spdCost) return;
+      state.money -= state.spdCost;
+      state.speedLv++;
+      state.spdCost = Math.round(state.spdCost * 1.55);
+      updateHUD();
+    };
+    btnPrice.onclick = () => {
+      if (state.money < state.prcCost) return;
+      state.money -= state.prcCost;
+      state.priceLv++;
+      state.prcCost = Math.round(state.prcCost * 1.55);
+      updateHUD();
+    };
+    btnCap.onclick = () => {
+      if (state.money < state.capCost) return;
+      state.money -= state.capCost;
+      state.capLv++;
+      state.capCost = Math.round(state.capCost * 1.65);
+      updateHUD();
+    };
+
+    function getMaxCarry() { return 2 + state.capLv; }
+
+    function updateHUD() {
+      document.getElementById("moneyTxt").textContent = state.money;
+      document.getElementById("lvTxt").textContent = state.level;
+      document.getElementById("carryTxt").textContent = player.carry.length;
+      document.getElementById("capTxt").textContent = getMaxCarry();
+      document.getElementById("spdCost").textContent = state.spdCost;
+      document.getElementById("prcCost").textContent = state.prcCost;
+      document.getElementById("capCost").textContent = state.capCost;
+
+      btnSpeed.disabled = state.money < state.spdCost;
+      btnPrice.disabled = state.money < state.prcCost;
+      btnCap.disabled = state.money < state.capCost;
     }
 
-    function startCooking(index) {
-      const table = state.tables[index];
-      if (!table.customer || table.cooking) return;
-      table.cooking = true;
-      table.progress = 0;
-      render();
-    }
-
-    function unlockTable(index) {
-      const table = state.tables[index];
-      if (table.unlocked || state.money < table.unlockCost) return;
-      state.money -= table.unlockCost;
-      table.unlocked = true;
-      spawnCustomer(table);
-      statusEl.textContent = `টেবিল ${index + 1} চালু হয়েছে!`;
-      updateUI();
-    }
-
-    function updateUI() {
-      moneyEl.textContent = state.money;
-      speedLvEl.textContent = state.speedLv;
-      priceLvEl.textContent = state.priceLv;
-      speedCostEl.textContent = state.speedCost;
-      priceCostEl.textContent = state.priceCost;
-      upgradeSpeedBtn.disabled = state.money < state.speedCost;
-      upgradePriceBtn.disabled = state.money < state.priceCost;
-    }
-
-    function render() {
-      updateUI();
-      tablesEl.innerHTML = "";
-
-      state.tables.forEach((table, idx) => {
-        const card = document.createElement("div");
-        card.className = "table-card" + (table.unlocked ? "" : " locked");
-
-        if (!table.unlocked) {
-          card.innerHTML = `
-            <div><strong>🔒 টেবিল ${idx + 1}</strong></div>
-            <button class="btn-unlock" ${state.money < table.unlockCost ? "disabled" : ""} onclick="unlockTable(${idx})">
-              খুলুন (৳${table.unlockCost})
-            </button>
-          `;
-          tablesEl.appendChild(card);
-          return;
-        }
-
-        if (!table.customer) {
-          card.innerHTML = `
-            <div><strong>টেবিল ${idx + 1}</strong></div>
-            <div style="color:#777; font-size:0.85rem;">নতুন কাস্টমার আসছে...</div>
-          `;
-          tablesEl.appendChild(card);
-          return;
-        }
-
-        const { item, price } = table.customer;
-        card.innerHTML = `
-          <div><strong>টেবিল ${idx + 1}</strong></div>
-          <div class="order-badge">অর্ডার: ${item.emoji} ${item.name} (+৳${price})</div>
-          <div class="progress-wrap">
-            <div class="progress-bar" style="width:${Math.min(100, table.progress)}%"></div>
-          </div>
-          <button class="btn-cook" ${table.cooking ? "disabled" : ""} onclick="startCooking(${idx})">
-            ${table.cooking ? "রান্না হচ্ছে..." : "রান্না ও সার্ভ করুন"}
-          </button>
-        `;
-        tablesEl.appendChild(card);
+    function spawnCustomer() {
+      const st = getStations();
+      if (customers.length >= 4) return;
+      const slot = customers.length;
+      customers.push({
+        x: canvas.width + 30,
+        y: st.counter.y - 45 + slot * 40,
+        targetX: st.counter.x + st.counter.w / 2 + 26,
+        targetY: st.counter.y - 45 + slot * 40,
+        food: FOODS[Math.floor(Math.random() * FOODS.length)],
+        served: false,
+        leaving: false,
+        color: ["#e63946", "#457b9d", "#6d597a", "#f4a261"][Math.floor(Math.random() * 4)]
       });
     }
 
-    upgradeSpeedBtn.addEventListener("click", () => {
-      if (state.money < state.speedCost) return;
-      state.money -= state.speedCost;
-      state.speedLv += 1;
-      state.speedCost = Math.round(state.speedCost * 1.6);
-      statusEl.textContent = `রান্নার স্পিড লেভেল ${state.speedLv} হলো!`;
-      render();
-    });
+    function update() {
+      const st = getStations();
 
-    upgradePriceBtn.addEventListener("click", () => {
-      if (state.money < state.priceCost) return;
-      state.money -= state.priceCost;
-      state.priceLv += 1;
-      state.priceCost = Math.round(state.priceCost * 1.6);
-      state.tables.forEach(t => {
-        if (t.customer) {
-          t.customer.price = Math.round(t.customer.item.basePrice * (1 + (state.priceLv - 1) * 0.25));
+      // প্লেয়ার মুভমেন্ট
+      let mx = joy.dx, my = joy.dy;
+      if (keys["arrowleft"] || keys["a"]) mx -= 1;
+      if (keys["arrowright"] || keys["d"]) mx += 1;
+      if (keys["arrowup"] || keys["w"]) my -= 1;
+      if (keys["arrowdown"] || keys["s"]) my += 1;
+
+      const mag = Math.hypot(mx, my);
+      if (mag > 0) {
+        const speed = player.baseSpeed + (state.speedLv - 1) * 0.45;
+        player.x += (mx / mag) * speed;
+        player.y += (my / mag) * speed;
+      }
+
+      player.x = Math.max(24, Math.min(canvas.width - 24, player.x));
+      player.y = Math.max(70, Math.min(canvas.height - 90, player.y));
+
+      // রান্নাঘরের কাছে থাকলে খাবার তৈরি ও হাতে নেওয়া
+      const distStove = Math.hypot(player.x - st.stove.x, player.y - st.stove.y);
+      if (distStove < 75 && player.carry.length < getMaxCarry()) {
+        player.cookTimer += 1 + (state.speedLv - 1) * 0.25;
+        if (player.cookTimer >= 42) {
+          player.cookTimer = 0;
+          player.carry.push(FOODS[Math.floor(Math.random() * FOODS.length)]);
+          updateHUD();
         }
-      });
-      statusEl.textContent = `খাবারের দাম লেভেল ${state.priceLv} হলো!`;
-      render();
-    });
+      } else {
+        player.cookTimer = 0;
+      }
 
-    // প্রাথমিক কাস্টমার
-    state.tables.forEach(t => { if (t.unlocked) spawnCustomer(t); });
-    render();
+      // ট্র্যাশ বিনে গেলে হাতের খাবার ফেলা
+      const distTrash = Math.hypot(player.x - st.trash.x, player.y - st.trash.y);
+      if (distTrash < 55 && player.carry.length > 0) {
+        player.carry = [];
+        updateHUD();
+      }
 
-    // গেম লুপ (প্রতি ১০০ms পর রান্নার অগ্রগতি ও কাস্টমার আসা)
-    setInterval(() => {
-      const speedMultiplier = 1 + (state.speedLv - 1) * 0.3;
-      let changed = false;
+      // কাস্টমার স্পন
+      spawnTimer++;
+      if (spawnTimer > 110) {
+        spawnTimer = 0;
+        spawnCustomer();
+      }
 
-      state.tables.forEach(table => {
-        if (!table.unlocked) return;
-
-        if (!table.customer && Math.random() < 0.06) {
-          spawnCustomer(table);
-          changed = true;
-        }
-
-        if (table.customer && table.cooking) {
-          const step = (100 / (table.customer.item.cookMs / 100)) * speedMultiplier;
-          table.progress += step;
-          changed = true;
-
-          if (table.progress >= 100) {
-            state.money += table.customer.price;
-            statusEl.textContent = `${table.customer.item.name} সার্ভ করে +৳${table.customer.price} পেয়েছেন!`;
-            table.customer = null;
-            table.cooking = false;
-            table.progress = 0;
+      // কাস্টমার আপডেট ও সার্ভ করা
+      for (let i = customers.length - 1; i >= 0; i--) {
+        const c = customers[i];
+        if (!c.leaving) {
+          c.x += (c.targetX - c.x) * 0.05;
+          // কাউন্টারের পাশে প্লেয়ার এলে সার্ভ
+          const distP = Math.hypot(player.x - (st.counter.x - 45), player.y - c.y);
+          if (distP < 70 && player.carry.length > 0) {
+            player.carry.pop();
+            c.served = true;
+            c.leaving = true;
+            const earn = 20 + state.priceLv * 12;
+            cashDrops.push({ x: st.counter.x - 10, y: c.y, amount: earn });
+            state.xp += 1;
+            if (state.xp >= state.level * 5) {
+              state.xp = 0;
+              state.level++;
+            }
+            updateHUD();
           }
+        } else {
+          c.x += 3;
+          if (c.x > canvas.width + 40) customers.splice(i, 1);
+        }
+      }
+
+      // টাকার স্তূপ কালেক্ট করা
+      for (let i = cashDrops.length - 1; i >= 0; i--) {
+        const d = cashDrops[i];
+        if (Math.hypot(player.x - d.x, player.y - d.y) < 55) {
+          state.money += d.amount;
+          cashDrops.splice(i, 1);
+          updateHUD();
+        }
+      }
+    }
+
+    function drawFloor() {
+      const size = 44;
+      for (let y = 0; y < canvas.height; y += size) {
+        for (let x = 0; x < canvas.width; x += size) {
+          const even = ((x / size) + (y / size)) % 2 === 0;
+          ctx.fillStyle = even ? "#fdf0e1" : "#f7e2cb";
+          ctx.fillRect(x, y, size, size);
+        }
+      }
+    }
+
+    function drawBox3D(x, y, w, h, topColor, sideColor, label) {
+      // ছায়া
+      ctx.fillStyle = "rgba(0,0,0,0.12)";
+      ctx.fillRect(x - w/2 + 6, y - h/2 + 12, w, h);
+      // পাশ (3D ইফেক্ট)
+      ctx.fillStyle = sideColor;
+      ctx.fillRect(x - w/2, y - h/2 + 12, w, h);
+      // উপরের অংশ
+      ctx.fillStyle = topColor;
+      ctx.fillRect(x - w/2, y - h/2, w, h);
+      ctx.strokeStyle = "rgba(0,0,0,0.18)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - w/2, y - h/2, w, h);
+
+      if (label) {
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(label, x, y + 4);
+      }
+    }
+
+    function draw() {
+      drawFloor();
+      const st = getStations();
+
+      // রান্নাঘরের সবুজ রিং (জোন ইন্ডিকেটর)
+      ctx.strokeStyle = "#2a9d8f";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(st.stove.x, st.stove.y, 58, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // স্টেশনগুলো আঁকা
+      drawBox3D(st.stove.x, st.stove.y, st.stove.w, st.stove.h, "#d64933", "#9b2f1f", "🍳 রান্নাঘর");
+      drawBox3D(st.trash.x, st.trash.y, st.trash.w, st.trash.h, "#e63946", "#a4161a", "TRASH");
+      drawBox3D(st.counter.x, st.counter.y, st.counter.w, st.counter.h, "#b07d62", "#7f5539", "কাউন্টার");
+
+      // রান্নার প্রগ্রেস বার
+      if (player.cookTimer > 0) {
+        const pct = player.cookTimer / 42;
+        ctx.fillStyle = "#333";
+        ctx.fillRect(st.stove.x - 32, st.stove.y - 52, 64, 8);
+        ctx.fillStyle = "#2a9d8f";
+        ctx.fillRect(st.stove.x - 32, st.stove.y - 52, 64 * pct, 8);
+      }
+
+      // টাকার স্তূপ
+      cashDrops.forEach(d => {
+        ctx.fillStyle = "#2a9d8f";
+        ctx.fillRect(d.x - 14, d.y - 8, 28, 16);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 10px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("৳" + d.amount, d.x, d.y + 4);
+      });
+
+      // কাস্টমার আঁকা
+      customers.forEach(c => {
+        ctx.fillStyle = "rgba(0,0,0,0.18)";
+        ctx.beginPath(); ctx.ellipse(c.x, c.y + 16, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.color;
+        ctx.beginPath(); ctx.arc(c.x, c.y, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffdbac";
+        ctx.beginPath(); ctx.arc(c.x, c.y - 12, 9, 0, Math.PI * 2); ctx.fill();
+
+        if (!c.served) {
+          ctx.fillStyle = "#fff";
+          ctx.beginPath(); ctx.arc(c.x, c.y - 36, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "16px system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText(c.food, c.x, c.y - 30);
         }
       });
 
-      if (changed) render();
-    }, 100);
+      // প্লেয়ার (শেফ) আঁকা
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.beginPath(); ctx.ellipse(player.x, player.y + 18, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+      // প্লেয়ারের নিচে সবুজ রিং
+      ctx.strokeStyle = "#06d6a0";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(player.x, player.y + 18, 22, 10, 0, 0, Math.PI * 2); ctx.stroke();
+      // বডি
+      ctx.fillStyle = "#e63946";
+      ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill();
+      // মাথা ও শেফ হ্যাট
+      ctx.fillStyle = "#ffdbac";
+      ctx.beginPath(); ctx.arc(player.x, player.y - 14, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(player.x, player.y - 25, 11, 0, Math.PI * 2); ctx.fill();
+
+      // হাতে থাকা খাবারের স্তূপ (ছবির মতো!)
+      player.carry.forEach((food, idx) => {
+        ctx.font = "20px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(food, player.x + 18, player.y - idx * 14);
+      });
+
+      // ভার্চুয়াল জয়স্টিক
+      if (joy.active) {
+        ctx.strokeStyle = "rgba(0,0,0,0.25)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(joy.startX, joy.startY, 45, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "rgba(0,0,0,0.3)";
+        ctx.beginPath(); ctx.arc(joy.startX + joy.dx * 45, joy.startY + joy.dy * 45, 20, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    updateHUD();
+    spawnCustomer();
+    loop();
   </script>
 </body>
 </html>
